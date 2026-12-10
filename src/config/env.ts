@@ -13,7 +13,7 @@ const envSchema = Joi.object({
 
   // Database configuration
   DB_HOST: Joi.string().required(),
-  DB_PORT: Joi.number().default(3308),
+  DB_PORT: Joi.number().default(3306),
   DB_USERNAME: Joi.string().required(),
   DB_PASSWORD: Joi.string().allow("").required(),
   DB_DATABASE: Joi.string().required(),
