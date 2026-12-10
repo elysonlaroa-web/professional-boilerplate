@@ -15,7 +15,7 @@ export const seedUsers = async (): Promise<void> => {
       password: "Admin123!",
       isActive: true,
       isVerified: true,
-      role: "admin" as const,
+      role: "user" as const,
     },
     {
       name: "Test User",
@@ -35,20 +35,17 @@ export const seedUsers = async (): Promise<void> => {
     if (!existing) {
       const hashedPassword = await bcrypt.hash(userData.password, 10);
 
-      const newUser = userRepository.create({
-        name: userData.name,
-        email: userData.email,
+      const user = userRepository.create({
+        ...userData,
         password: hashedPassword,
-        isActive: userData.isActive,
-        isVerified: userData.isVerified,
-        role: userData.role,
       });
 
-      await userRepository.save(newUser);
+      await userRepository.save(user);
 
       logger.info(`Seeded user: ${userData.email}`);
     } else {
-      existing.role = userData.role;
+      // Keep seeded accounts as regular users.
+      existing.role = "user";
       existing.isVerified = true;
 
       await userRepository.save(existing);
