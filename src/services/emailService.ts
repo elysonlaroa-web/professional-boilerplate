@@ -30,7 +30,7 @@ export class EmailService {
    * Send verification email
    */
   static async sendVerificationEmail(email: string, token: string) {
-    const verificationLink = `${frontendUrl}/auth/verify-email?token=${encodeURIComponent(token)}`;
+    const verificationLink = `${frontendUrl}/verify-email?token=${encodeURIComponent(token)}`;
 
     const html = `
       <!DOCTYPE html>
@@ -53,7 +53,7 @@ export class EmailService {
             display: inline-block;
             padding: 12px 24px;
             background-color: #007bff;
-            color: white;
+            color: #ffffff !important;
             text-decoration: none;
             border-radius: 5px;
             margin: 20px 0;
@@ -74,7 +74,7 @@ export class EmailService {
             by clicking the button below:
           </p>
 
-          <a href="${verificationLink}" class="button">
+          <a href="${verificationLink}" class="button" style="color: #ffffff;">
             Verify Email Address
           </a>
 
@@ -107,7 +107,7 @@ export class EmailService {
    * Send password reset email
    */
   static async sendPasswordResetEmail(email: string, token: string) {
-    const resetLink = `${frontendUrl}/auth/reset-password?token=${encodeURIComponent(token)}`;
+    const resetLink = `${frontendUrl}/reset-password?token=${encodeURIComponent(token)}`;
 
     const html = `
       <!DOCTYPE html>
@@ -130,7 +130,7 @@ export class EmailService {
             display: inline-block;
             padding: 12px 24px;
             background-color: #dc3545;
-            color: white;
+            color: #ffffff !important;
             text-decoration: none;
             border-radius: 5px;
             margin: 20px 0;
@@ -157,7 +157,7 @@ export class EmailService {
             Click the button below to create a new password:
           </p>
 
-          <a href="${resetLink}" class="button">
+          <a href="${resetLink}" class="button" style="color: #ffffff;">
             Reset Password
           </a>
 
