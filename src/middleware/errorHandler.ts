@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from "express";
 import { AppError, ValidationError } from "../utils/error";
 import { logger } from "../utils/logger";
+import { config } from "../config/env";
 
 export const errorHandler = (
   err: Error,
@@ -14,6 +15,7 @@ export const errorHandler = (
   let isOperational = false;
   let details: unknown = undefined;
 
+  // Application errors
   if (err instanceof AppError) {
     statusCode = err.statusCode;
     errorCode = err.errorCode;
@@ -23,16 +25,23 @@ export const errorHandler = (
     if (err instanceof ValidationError) {
       details = err.details;
     }
-  } else if (err.name === "QueryFailedError") {
+  }
+
+  // Database errors
+  else if (err.name === "QueryFailedError") {
     statusCode = 400;
     errorCode = "DATABASE_ERROR";
     message = "Database operation failed";
-  } else if (err instanceof SyntaxError && "body" in err) {
+  }
+
+  // Invalid JSON errors
+  else if (err instanceof SyntaxError && "body" in err) {
     statusCode = 400;
     errorCode = "INVALID_JSON";
     message = "Invalid JSON in request body";
   }
 
+  // Logging
   if (isOperational) {
     logger.warn(`Operational error: ${message}`, {
       errorCode,
@@ -47,19 +56,19 @@ export const errorHandler = (
     });
   }
 
-  
-res.status(statusCode).json({
-  success: false,
-  error: {
-    code: errorCode,
-    message,
-    ...(details !== undefined ? { details } : {}),
-    ...(process.env.NODE_ENV === "development" ? { stack: err.stack } : {}),
-  },
-});
-
+  // Error response
+  res.status(statusCode).json({
+    success: false,
+    error: {
+      code: errorCode,
+      message,
+      ...(details !== undefined ? { details } : {}),
+      ...(config.isDev ? { stack: err.stack } : {}),
+    },
+  });
 };
 
+// Handle unknown routes
 export const notFoundHandler = (req: Request, res: Response): void => {
   res.status(404).json({
     success: false,

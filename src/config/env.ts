@@ -4,23 +4,27 @@ import Joi from "joi";
 dotenv.config();
 
 const envSchema = Joi.object({
+  // Application environment
   NODE_ENV: Joi.string()
     .valid("development", "production", "test")
     .default("development"),
 
   PORT: Joi.number().default(3000),
 
+  // Database configuration
   DB_HOST: Joi.string().required(),
   DB_PORT: Joi.number().default(3308),
   DB_USERNAME: Joi.string().required(),
-  DB_PASSWORD: Joi.string().required(),
+  DB_PASSWORD: Joi.string().allow("").required(),
   DB_DATABASE: Joi.string().required(),
-
-  FRONTEND_URL: Joi.string().uri().default("http://localhost:4200"),
+  DB_SSL: Joi.boolean().default(false),
 
   // JWT configuration
-  JWT_SECRET: Joi.string().min(32).required(),
+  JWT_SECRET: Joi.string().min(64).required(),
   JWT_EXPIRES_IN: Joi.string().default("24h"),
+
+  // Frontend configuration
+  FRONTEND_URL: Joi.string().uri().required(),
 
   // Email configuration
   SMTP_HOST: Joi.string().required(),
@@ -33,11 +37,12 @@ const envSchema = Joi.object({
 const { value: env, error } = envSchema
   .prefs({
     errors: { label: "key" },
+    convert: true,
   })
   .validate(process.env);
 
 if (error) {
-  throw new Error(`❌ Environment validation error: ${error.message}`);
+  throw new Error(`Environment validation error: ${error.message}`);
 }
 
 export const config = {
@@ -48,14 +53,17 @@ export const config = {
 
   port: env.PORT,
 
+  // Database configuration
   db: {
     host: env.DB_HOST,
     port: env.DB_PORT,
     username: env.DB_USERNAME,
     password: env.DB_PASSWORD,
     database: env.DB_DATABASE,
+    ssl: env.DB_SSL,
   },
 
+  // Frontend configuration
   frontendUrl: env.FRONTEND_URL,
 
   // JWT configuration

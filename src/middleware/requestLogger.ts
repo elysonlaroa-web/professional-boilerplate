@@ -8,9 +8,20 @@ export const requestLoggingMiddleware = (
   req: Request,
   res: Response,
   next: NextFunction,
-) => {
-  const requestId = (req.headers["x-request-id"] as string) || uuidv4();
+): void => {
+  // Validate incoming request ID
+  const incomingRequestId = req.headers["x-request-id"];
+
+  const requestId =
+    typeof incomingRequestId === "string" &&
+    /^[a-zA-Z0-9-]{1,64}$/.test(incomingRequestId)
+      ? incomingRequestId
+      : uuidv4();
+
   req.headers["x-request-id"] = requestId;
+
+  // Return request ID to client
+  res.setHeader("X-Request-ID", requestId);
 
   const startTime = Date.now();
 

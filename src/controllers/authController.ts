@@ -15,7 +15,11 @@ export class AuthController {
 
     const authResponse = await AuthService.login({ email, password });
 
-    logger.info("Login successful", { userId: authResponse.user.id });
+    logger.info("Login successful", {
+      userId: authResponse.user.id,
+      role: authResponse.user.role,
+    });
+
     sendSuccess(res, authResponse, "Login successful");
   }
 
@@ -30,8 +34,25 @@ export class AuthController {
     }
 
     const token = authHeader.split(" ")[1];
+
+    if (!token) {
+      throw new UnauthorizedError("No token provided");
+    }
+
     const user = await AuthService.getUserFromToken(token);
 
-    sendSuccess(res, user);
+    sendSuccess(
+      res,
+      {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        isActive: user.isActive,
+        isVerified: user.isVerified,
+        createdAt: user.createdAt,
+      },
+      "User retrieved successfully",
+    );
   }
 }

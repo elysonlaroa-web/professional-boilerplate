@@ -27,6 +27,13 @@ export class User {
   @Column({ type: "boolean", default: true })
   isActive!: boolean;
 
+  @Column({
+    type: "enum",
+    enum: ["admin", "user"],
+    default: "user",
+  })
+  role!: "admin" | "user";
+
   // Email verification fields
   @Column({ type: "boolean", default: false })
   isVerified!: boolean;

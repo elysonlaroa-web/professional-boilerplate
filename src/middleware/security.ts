@@ -1,30 +1,61 @@
+import { Request, Response, NextFunction } from "express";
 import helmet from "helmet";
 import cors from "cors";
 import rateLimit from "express-rate-limit";
+
 import { config } from "../config/env";
 
-export const helmetMiddleware = helmet({
-  contentSecurityPolicy: config.isProd ? undefined : false,
-  crossOriginEmbedderPolicy: false,
-});
+// Helmet security headers
+export const helmetMiddleware = helmet();
 
+// CORS configuration
 export const corsMiddleware = cors({
-  origin: config.frontendUrl,
+  // In production, only allow your frontend domain
+  origin: config.isProd
+    ? config.frontendUrl
+    : ["http://localhost:4200", "http://localhost:3000"],
+
   credentials: true,
+
   methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+
   allowedHeaders: ["Content-Type", "Authorization", "X-Requested-With"],
 });
 
+// API rate limiting
 export const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 100,
+  max: config.isProd ? 100 : 1000,
   standardHeaders: true,
   legacyHeaders: false,
   message: {
     success: false,
-    error: {
-      code: "RATE_LIMIT_EXCEEDED",
-      message: "Too many requests, please try again later",
-    },
+    message: "Too many requests. Please try again later.",
   },
 });
+
+// Enforce HTTPS in production
+export const httpsRedirectMiddleware = (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): void => {
+  if (!config.isProd) {
+    next();
+    return;
+  }
+
+  if (req.secure) {
+    next();
+    return;
+  }
+
+  const forwardedProto = req.get("x-forwarded-proto");
+
+  if (forwardedProto === "https") {
+    next();
+    return;
+  }
+
+  res.redirect(301, `https://${req.get("host")}${req.originalUrl}`);
+};

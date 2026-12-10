@@ -17,6 +17,7 @@ interface LoginInput {
 interface TokenPayload {
   userId: number;
   email: string;
+  role: "admin" | "user";
 }
 
 interface AuthResponse {
@@ -25,6 +26,10 @@ interface AuthResponse {
     id: number;
     email: string;
     name: string;
+    role: "admin" | "user";
+    age: number | null;
+    isActive: boolean;
+    createdAt: Date;
   };
 }
 
@@ -35,7 +40,6 @@ export class AuthService {
   static async login(input: LoginInput): Promise<AuthResponse> {
     const { email, password } = input;
 
-    // 1. Find user by email (include password for comparison)
     const user = await userRepository.findOne({
       where: { email },
       select: {
@@ -45,6 +49,9 @@ export class AuthService {
         password: true,
         isActive: true,
         isVerified: true,
+        role: true,
+        age: true,
+        createdAt: true,
       },
     });
 
@@ -53,7 +60,6 @@ export class AuthService {
       throw new UnauthorizedError("Invalid email or password");
     }
 
-    // 2. Check if email is verified
     if (!user.isVerified) {
       logger.warn("Login attempt for unverified account", { email });
 
@@ -62,13 +68,11 @@ export class AuthService {
       );
     }
 
-    // 3. Check if user is active
     if (!user.isActive) {
       logger.warn("Login attempt for inactive account", { email });
       throw new UnauthorizedError("Account is deactivated");
     }
 
-    // 4. Compare passwords with bcrypt
     const isPasswordValid = await bcrypt.compare(password, user.password);
 
     if (!isPasswordValid) {
@@ -76,10 +80,10 @@ export class AuthService {
       throw new UnauthorizedError("Invalid email or password");
     }
 
-    // 5. Generate JWT token
     const tokenPayload: TokenPayload = {
       userId: user.id,
       email: user.email,
+      role: user.role,
     };
 
     const token = jwt.sign(tokenPayload, config.jwt.secret, {
@@ -89,15 +93,19 @@ export class AuthService {
     logger.info("User logged in successfully", {
       userId: user.id,
       email,
+      role: user.role,
     });
 
-    // 6. Return token and user data (without password)
     return {
       token,
       user: {
         id: user.id,
         email: user.email,
         name: user.name,
+        role: user.role,
+        age: user.age,
+        isActive: user.isActive,
+        createdAt: user.createdAt,
       },
     };
   }
@@ -113,7 +121,8 @@ export class AuthService {
         typeof decoded !== "object" ||
         decoded === null ||
         typeof decoded.userId !== "number" ||
-        typeof decoded.email !== "string"
+        typeof decoded.email !== "string" ||
+        (decoded.role !== "admin" && decoded.role !== "user")
       ) {
         throw new UnauthorizedError("Invalid token payload");
       }
@@ -121,6 +130,7 @@ export class AuthService {
       return {
         userId: decoded.userId,
         email: decoded.email,
+        role: decoded.role,
       };
     } catch (error: unknown) {
       if (error instanceof UnauthorizedError) {
@@ -140,7 +150,7 @@ export class AuthService {
   }
 
   /**
-   * Get user from token (useful for getting full user data)
+   * Get user from token
    */
   static async getUserFromToken(token: string): Promise<User> {
     const decoded = await this.verifyToken(token);
@@ -152,6 +162,9 @@ export class AuthService {
         email: true,
         name: true,
         isActive: true,
+        isVerified: true,
+        role: true,
+        age: true,
         createdAt: true,
       },
     });

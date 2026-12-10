@@ -15,6 +15,7 @@ const allowedSortFields = [
   "id",
   "name",
   "email",
+  "role",
   "isActive",
   "age",
   "createdAt",
@@ -31,11 +32,13 @@ export class UserController {
       limit = 10,
       sort = "createdAt",
       order = "DESC",
+      search,
+      role,
+      status,
     } = req.query;
 
     const currentPage = Number(page);
     const pageLimit = Number(limit);
-
     const sortValue = String(sort);
 
     const sortField: SortField = (
@@ -46,11 +49,19 @@ export class UserController {
 
     const sortOrder = String(order).toUpperCase() === "ASC" ? "ASC" : "DESC";
 
+    const roleFilter = role === "admin" || role === "user" ? role : undefined;
+
+    const statusFilter =
+      status === "active" || status === "inactive" ? status : undefined;
+
     const [users, total] = await UserService.findAll({
       page: currentPage,
       limit: pageLimit,
       sort: sortField,
       order: sortOrder,
+      search: search ? String(search) : undefined,
+      role: roleFilter,
+      status: statusFilter,
     });
 
     const meta = createPaginationMeta(total, currentPage, pageLimit);
@@ -59,6 +70,9 @@ export class UserController {
       count: total,
       page: currentPage,
       limit: pageLimit,
+      search,
+      role: roleFilter,
+      status: statusFilter,
     });
 
     sendPaginated(res, users, meta);
@@ -67,7 +81,6 @@ export class UserController {
   // GET USER BY ID
   static async getById(req: Request, res: Response): Promise<void> {
     const id = Number(req.params.id);
-
     const user = await UserService.findById(id);
 
     logger.info("User retrieved", { userId: id });
@@ -90,8 +103,9 @@ export class UserController {
   // UPDATE USER
   static async update(req: Request, res: Response): Promise<void> {
     const id = Number(req.params.id);
+    const currentUserId = req.user?.userId;
 
-    const user = await UserService.update(id, req.body);
+    const user = await UserService.update(id, req.body, currentUserId);
 
     logger.info("User updated", { userId: id });
 
@@ -101,8 +115,9 @@ export class UserController {
   // DELETE USER
   static async delete(req: Request, res: Response): Promise<void> {
     const id = Number(req.params.id);
+    const currentUserId = req.user?.userId;
 
-    await UserService.delete(id);
+    await UserService.delete(id, currentUserId);
 
     logger.info("User deleted", { userId: id });
 

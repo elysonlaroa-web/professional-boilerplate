@@ -28,24 +28,49 @@ export const createUserSchema = Joi.object({
     }),
 
   age: Joi.number().integer().min(13).max(120).optional(),
+
+  role: Joi.string().valid("admin", "user").default("user"),
 });
 
 export const updateUserSchema = Joi.object({
   name: Joi.string().min(2).max(100),
+
   email: Joi.string().email({ tlds: { allow: false } }),
+
   age: Joi.number().integer().min(13).max(120),
+
   isActive: Joi.boolean(),
+
+  role: Joi.string().valid("admin", "user"),
 }).min(1);
 
 export const idParamSchema = Joi.object({
   id: Joi.number().integer().positive().required(),
 });
 
+
 export const paginationQuerySchema = Joi.object({
   page: Joi.number().integer().min(1).default(1),
   limit: Joi.number().integer().min(1).max(100).default(10),
+
   sort: Joi.string()
-    .valid("createdAt", "updatedAt", "name", "email")
+    .valid(
+      "id",
+      "name",
+      "email",
+      "role",
+      "isActive",
+      "age",
+      "createdAt",
+      "updatedAt",
+    )
     .default("createdAt"),
+
   order: Joi.string().valid("ASC", "DESC").default("DESC"),
+
+  search: Joi.string().max(100).allow("").optional(),
+
+  role: Joi.string().valid("admin", "user").optional(),
+
+  status: Joi.string().valid("active", "inactive").optional(),
 });
