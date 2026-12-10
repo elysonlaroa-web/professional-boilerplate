@@ -19,25 +19,36 @@ const transporter = nodemailer.createTransport({
 // Verify connection on startup
 transporter
   .verify()
-  .then(() => logger.info("✅ Email service connected"))
-  .catch((error) =>
-    logger.error("❌ Email service connection failed", { error }),
-  );
+  .then(() => logger.info("Email service connected"))
+  .catch((error) => logger.error("Email service connection failed", { error }));
+
+// Use the deployed frontend URL from environment configuration.
+const frontendUrl = config.frontendUrl.replace(/\/+$/, "");
 
 export class EmailService {
   /**
    * Send verification email
    */
   static async sendVerificationEmail(email: string, token: string) {
-    const verificationLink = `${config.frontendUrl}/verify-email?token=${token}`;
+    const verificationLink = `${frontendUrl}/auth/verify-email?token=${encodeURIComponent(token)}`;
 
     const html = `
       <!DOCTYPE html>
       <html>
       <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <style>
-          body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
-          .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+          body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+          }
+          .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+          }
           .button {
             display: inline-block;
             padding: 12px 24px;
@@ -47,18 +58,31 @@ export class EmailService {
             border-radius: 5px;
             margin: 20px 0;
           }
-          .footer { margin-top: 30px; font-size: 12px; color: #666; }
+          .footer {
+            margin-top: 30px;
+            font-size: 12px;
+            color: #666;
+          }
         </style>
       </head>
       <body>
         <div class="container">
           <h2>Welcome to Our App!</h2>
-          <p>Thank you for registering. Please verify your email address by clicking the button below:</p>
 
-          <a href="${verificationLink}" class="button">Verify Email Address</a>
+          <p>
+            Thank you for registering. Please verify your email address
+            by clicking the button below:
+          </p>
+
+          <a href="${verificationLink}" class="button">
+            Verify Email Address
+          </a>
 
           <p>Or copy and paste this link into your browser:</p>
-          <p style="word-break: break-all; font-size: 12px;">${verificationLink}</p>
+
+          <p style="word-break: break-all; font-size: 12px;">
+            ${verificationLink}
+          </p>
 
           <p><strong>This link will expire in 24 hours.</strong></p>
 
@@ -83,15 +107,25 @@ export class EmailService {
    * Send password reset email
    */
   static async sendPasswordResetEmail(email: string, token: string) {
-    const resetLink = `${config.frontendUrl}/auth/reset-password?token=${token}`;
+    const resetLink = `${frontendUrl}/auth/reset-password?token=${encodeURIComponent(token)}`;
 
     const html = `
       <!DOCTYPE html>
       <html>
       <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <style>
-          body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
-          .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+          body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+          }
+          .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+          }
           .button {
             display: inline-block;
             padding: 12px 24px;
@@ -107,28 +141,47 @@ export class EmailService {
             padding: 10px;
             margin: 20px 0;
           }
-          .footer { margin-top: 30px; font-size: 12px; color: #666; }
+          .footer {
+            margin-top: 30px;
+            font-size: 12px;
+            color: #666;
+          }
         </style>
       </head>
       <body>
         <div class="container">
           <h2>Password Reset Request</h2>
-          <p>We received a request to reset your password. Click the button below to create a new password:</p>
 
-          <a href="${resetLink}" class="button">Reset Password</a>
+          <p>
+            We received a request to reset your password.
+            Click the button below to create a new password:
+          </p>
+
+          <a href="${resetLink}" class="button">
+            Reset Password
+          </a>
 
           <p>Or copy and paste this link into your browser:</p>
-          <p style="word-break: break-all; font-size: 12px;">${resetLink}</p>
+
+          <p style="word-break: break-all; font-size: 12px;">
+            ${resetLink}
+          </p>
 
           <div class="warning">
-            <strong>⚠️ This link will expire in 1 hour.</strong>
+            <strong>This link will expire in 1 hour.</strong>
           </div>
 
-          <p>If you didn't request a password reset, please ignore this email. Your password will remain unchanged.</p>
+          <p>
+            If you didn't request a password reset, please ignore this email.
+            Your password will remain unchanged.
+          </p>
 
           <div class="footer">
             <p>This is an automated message. Please do not reply.</p>
-            <p>If you have concerns about your account security, please contact support.</p>
+            <p>
+              If you have concerns about your account security,
+              please contact support.
+            </p>
           </div>
         </div>
       </body>
@@ -168,7 +221,7 @@ export class EmailService {
       if (config.email.host === "smtp.ethereal.email") {
         const previewUrl = nodemailer.getTestMessageUrl(info);
 
-        logger.info("📧 Ethereal preview URL", { previewUrl });
+        logger.info("Ethereal preview URL", { previewUrl });
       }
 
       return info;
