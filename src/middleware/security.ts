@@ -10,9 +10,8 @@ export const helmetMiddleware = helmet();
 
 // CORS configuration
 export const corsMiddleware = cors({
-  // In production, only allow your frontend domain
   origin: config.isProd
-    ? config.frontendUrl
+    ? ["https://auth-frontend-nu-two.vercel.app"]
     : ["http://localhost:4200", "http://localhost:3000"],
 
   credentials: true,
@@ -21,7 +20,6 @@ export const corsMiddleware = cors({
 
   allowedHeaders: ["Content-Type", "Authorization", "X-Requested-With"],
 });
-
 // API rate limiting
 export const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
