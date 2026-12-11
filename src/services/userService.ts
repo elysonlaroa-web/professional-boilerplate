@@ -17,6 +17,7 @@ interface FindAllOptions {
     | "role"
     | "isActive"
     | "age"
+    | "gender"
     | "createdAt"
     | "updatedAt";
   order: "ASC" | "DESC";
@@ -35,6 +36,7 @@ const userSelect = {
   isActive: true,
   isVerified: true,
   age: true,
+  gender: true,
   createdAt: true,
   updatedAt: true,
 };
@@ -54,6 +56,7 @@ export class UserService {
         "user.isActive",
         "user.isVerified",
         "user.age",
+        "user.gender",
         "user.createdAt",
         "user.updatedAt",
       ]);
@@ -106,6 +109,7 @@ export class UserService {
     email: string;
     password: string;
     age?: number;
+    gender?: string | null;
     role?: "admin" | "user";
   }): Promise<SafeUser> {
     const existing = await userRepository.findOne({
@@ -125,11 +129,10 @@ export class UserService {
       email: data.email,
       password: hashedPassword,
       age: data.age ?? null,
+      gender: data.gender ?? null,
       role: data.role ?? "user",
 
-      // IMPORTANT:
-      // Accounts created by an administrator are
-      // automatically verified and active.
+      // ADMIN-CREATED ACCOUNTS ARE VERIFIED AND ACTIVE
       isVerified: true,
       isActive: true,
     });
@@ -139,6 +142,7 @@ export class UserService {
     logger.info("User created successfully", {
       userId: savedUser.id,
       role: savedUser.role,
+      gender: savedUser.gender,
       isVerified: savedUser.isVerified,
       isActive: savedUser.isActive,
     });
@@ -150,7 +154,10 @@ export class UserService {
   static async update(
     id: number,
     data: Partial<
-      Pick<User, "name" | "email" | "password" | "isActive" | "age" | "role">
+      Pick<
+        User,
+        "name" | "email" | "password" | "isActive" | "age" | "gender" | "role"
+      >
     >,
     currentUserId?: number,
   ): Promise<SafeUser> {
@@ -198,6 +205,7 @@ export class UserService {
     logger.info("User updated successfully", {
       userId: id,
       role: user.role,
+      gender: user.gender,
       isActive: user.isActive,
     });
 

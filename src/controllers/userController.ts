@@ -18,6 +18,7 @@ const allowedSortFields = [
   "role",
   "isActive",
   "age",
+  "gender",
   "createdAt",
   "updatedAt",
 ] as const;
@@ -95,6 +96,7 @@ export class UserController {
     logger.info("User created", {
       userId: user.id,
       email: user.email,
+      gender: user.gender,
     });
 
     sendCreated(res, user, "User created successfully");
@@ -107,7 +109,10 @@ export class UserController {
 
     const user = await UserService.update(id, req.body, currentUserId);
 
-    logger.info("User updated", { userId: id });
+    logger.info("User updated", {
+      userId: id,
+      gender: user.gender,
+    });
 
     sendSuccess(res, user, "User updated successfully");
   }

@@ -29,6 +29,11 @@ export const createUserSchema = Joi.object({
 
   age: Joi.number().integer().min(13).max(120).optional(),
 
+  gender: Joi.string()
+    .valid("Male", "Female", "Prefer not to say")
+    .allow(null)
+    .optional(),
+
   role: Joi.string().valid("admin", "user").default("user"),
 });
 
@@ -39,6 +44,8 @@ export const updateUserSchema = Joi.object({
 
   age: Joi.number().integer().min(13).max(120),
 
+  gender: Joi.string().valid("Male", "Female", "Prefer not to say").allow(null),
+
   isActive: Joi.boolean(),
 
   role: Joi.string().valid("admin", "user"),
@@ -47,7 +54,6 @@ export const updateUserSchema = Joi.object({
 export const idParamSchema = Joi.object({
   id: Joi.number().integer().positive().required(),
 });
-
 
 export const paginationQuerySchema = Joi.object({
   page: Joi.number().integer().min(1).default(1),

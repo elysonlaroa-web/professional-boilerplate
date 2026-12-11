@@ -51,9 +51,13 @@ export class User {
   @Column({ type: "datetime", nullable: true })
   resetPasswordExpiry!: Date | null;
 
-  // Existing field
+  // Age
   @Column({ type: "int", nullable: true })
   age!: number | null;
+
+  // Gender
+  @Column({ type: "varchar", length: 30, nullable: true })
+  gender!: string | null;
 
   @CreateDateColumn({ type: "timestamp" })
   createdAt!: Date;
